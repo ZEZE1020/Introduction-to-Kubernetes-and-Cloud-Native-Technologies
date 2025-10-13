@@ -1,0 +1,194 @@
+name: Verify Kubernetes Projects
+
+on:
+  push:
+    branches: [ main, develop ]
+    paths: 
+      - 'projects/**'
+      - '.github/workflows/verify-projects.yml'
+  pull_request:
+    branches: [ main ]
+    paths: 
+      - 'projects/**'
+      - '.github/workflows/verify-projects.yml'
+  workflow_dispatch:
+
+jobs:
+  validate-structure:
+    name: Validate Project Structure
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+    
+    - name: Check helper script exists
+      run: |
+        echo "🔍 Checking project structure..."
+        if [ -f "projects/tests/helpers.sh" ]; then
+          echo "✅ Helper script found"
+        else
+          echo "❌ Helper script not found at projects/tests/helpers.sh"
+          exit 1
+        fi
+    
+    - name: Validate helper script syntax
+      run: |
+        echo "🔍 Validating helper script syntax..."
+        bash -n projects/tests/helpers.sh
+        echo "✅ Helper script syntax is valid"
+    
+    - name: Check verification scripts exist
+      run: |
+        echo "🔍 Checking verification scripts..."
+        for project in 01-hello-kubernetes 02-deploy-webapp; do
+          script="projects/$project/tests/verify.sh"
+          if [ -f "$script" ]; then
+            echo "✅ Found: $script"
+            
+            # Check if script sources helpers.sh correctly
+            if grep -q "source ../../tests/helpers.sh" "$script"; then
+              echo "✅ Correct path to helpers.sh in $project"
+            else
+              echo "❌ Incorrect or missing helper source in $script"
+              echo "Expected: source ../../tests/helpers.sh"
+              echo "Found:"
+              grep "source.*helpers.sh" "$script" || echo "No source statement found"
+              exit 1
+            fi
+            
+            # Validate syntax
+            bash -n "$script"
+            echo "✅ Syntax valid for $script"
+          else
+            echo "❌ Missing: $script"
+            exit 1
+          fi
+        done
+    
+    - name: Check manifests exist
+      run: |
+        echo "🔍 Checking Kubernetes manifests..."
+        for project in 01-hello-kubernetes 02-deploy-webapp; do
+          manifest_dir="projects/$project/manifests"
+          if [ -d "$manifest_dir" ]; then
+            yaml_count=$(find "$manifest_dir" -name "*.yaml" -o -name "*.yml" | wc -l)
+            if [ "$yaml_count" -gt 0 ]; then
+              echo "✅ Found $yaml_count manifest(s) in $project"
+            else
+              echo "❌ No YAML manifests in $manifest_dir"
+              exit 1
+            fi
+          else
+            echo "❌ Manifest directory not found: $manifest_dir"
+            exit 1
+          fi
+        done
+
+  verify-projects:
+    name: Test Project ${{ matrix.project }}
+    runs-on: ubuntu-latest
+    needs: validate-structure
+    strategy:
+      fail-fast: false
+      matrix:
+        project: 
+          - "01-hello-kubernetes"
+          - "02-deploy-webapp"
+    
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    - name: Create kind cluster
+      uses: helm/kind-action@v1.8.0
+      with:
+        cluster_name: kubernetes-course-test
+        wait: 120s
+        kubectl_version: v1.27.3
+
+    - name: Verify cluster is ready
+      run: |
+        kubectl cluster-info
+        kubectl get nodes
+        kubectl get pods -A
+
+    - name: Wait for cluster to be fully ready
+      run: |
+        # Wait for all system pods to be ready
+        kubectl wait --for=condition=ready pod --all -n kube-system --timeout=300s
+        
+        # Verify we can create resources
+        kubectl auth can-i create pods
+        kubectl auth can-i create deployments
+        kubectl auth can-i create services
+
+    - name: Verify helper script can be sourced
+      run: |
+        echo "🔍 Testing helper script sourcing from project context..."
+        cd projects/${{ matrix.project }}/tests
+        if bash -c "source ../../tests/helpers.sh && echo 'Helper loaded successfully'"; then
+          echo "✅ Helper script sourced successfully"
+        else
+          echo "❌ Failed to source helper script"
+          exit 1
+        fi
+
+    - name: Run Project ${{ matrix.project }}
+      run: |
+        cd projects/${{ matrix.project }}
+        
+        echo "📋 Testing project: ${{ matrix.project }}"
+        echo "📁 Working directory: $(pwd)"
+        echo "📄 Available files:"
+        find . -type f -name "*.yaml" -o -name "*.yml"
+        
+        # Apply manifests
+        echo "🚀 Applying Kubernetes manifests..."
+        kubectl apply -f manifests/
+        
+        # Wait a bit for resources to be created
+        echo "⏳ Waiting for resources to be ready..."
+        sleep 10
+        
+        # Show current state
+        echo "📊 Current cluster state:"
+        kubectl get all
+        
+        # Run verification script
+        echo "🔍 Running verification script..."
+        cd tests/
+        chmod +x verify.sh
+        ./verify.sh
+
+    - name: Show debug info on failure
+      if: failure()
+      run: |
+        echo "🐛 Debug information:"
+        echo "=== Cluster Info ==="
+        kubectl cluster-info
+        
+        echo "=== All Resources ==="
+        kubectl get all -A
+        
+        echo "=== Events ==="
+        kubectl get events --sort-by=.metadata.creationTimestamp
+        
+        echo "=== Pod Logs ==="
+        for pod in $(kubectl get pods -o name); do
+          echo "--- Logs for $pod ---"
+          kubectl logs $pod || echo "No logs available"
+        done
+
+    - name: Cleanup resources
+      if: always()
+      run: |
+        cd projects/${{ matrix.project }}
+        echo "🧹 Cleaning up resources..."
+        kubectl delete -f manifests/ --ignore-not-found=true || true
+        
+        # Wait for cleanup
+        sleep 5
+        
+        echo "📊 Final cluster state:"
+        kubectl get all
