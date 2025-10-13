@@ -187,6 +187,24 @@ Stop Minikube when done:`minikube stop`
 
 **Answers:** 1-B, 2-B, 3-B
 
+## 🛠️ Ready to Deploy Like a Pro?
+
+Now that you understand basic deployment concepts, let's put them into practice with a comprehensive hands-on project!
+
+**🎯 [Project 02: Deploy a Web App](../projects/02-deploy-webapp/)**
+- **Time**: 45-60 minutes
+- **Prerequisites**: Completion of Project 01 (Hello Kubernetes)
+- **What you'll learn**: Deployments, Services, scaling, rolling updates
+
+This project builds on everything you learned in this module by teaching you to:
+- Create production-ready Deployments (not just single Pods)
+- Expose your application using Services
+- Scale your application up and down
+- Perform rolling updates with zero downtime
+- Troubleshoot common deployment issues
+
+**Why this matters**: Single Pods (like in Project 01) aren't production-ready. This project shows you how real applications are deployed and managed in Kubernetes.
+
 ## Further Reading
 
 - Kubernetes Documentation: Running a Pod: [https://kubernetes.io/docs/tasks/run-application/run-single-instance/](https://kubernetes.io/docs/tasks/run-application/run-single-instance/)
@@ -195,9 +213,10 @@ Stop Minikube when done:`minikube stop`
 
 - Nginx Docker Image: [Nginx Image](https://hub.docker.com/_/nginx)
 
-## What’s Next?
+## What's Next?
 
-In Module 5, we’ll dive deeper into **Kubernetes Resources: Pods, Deployments, and Services**, learning how to manage applications at scale and make them accessible within a cluster. You’ll create a deployment to run multiple copies of an app and expose it properly.
+In Module 5, we'll dive deeper into **Kubernetes Resources: Pods, Deployments, and Services**, learning how to manage applications at scale and make them accessible within a cluster. You'll create a deployment to run multiple copies of an app and expose it properly.
 
+After Module 5, you'll have the full context for why Project 02 uses Deployments and Services!
 
 [Proceed to Module 5](https://wycliffealphus.github.io/Introduction-to-Kubernetes-and-Cloud-Native-Technologies/modules/05-Resources.html) →

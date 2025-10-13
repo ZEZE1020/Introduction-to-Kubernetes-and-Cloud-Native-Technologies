@@ -158,8 +158,22 @@ Answers: *1-B, 2-B, 3-B*
 - [edX Kubernetes Course](https://www.edx.org/course/introduction-to-kubernetes) - Free beginner course.
 
 
-## 🔜 What’s Next?
-In **Module 2**, you’ll:
+## �️ Ready for Hands-On Practice?
+
+After reading Module 2 and Module 3, you'll be ready for your first hands-on project! 
+
+**🎯 [Project 01: Hello Kubernetes](../projects/01-hello-kubernetes/)**
+- **Time**: 20-30 minutes
+- **Skills**: Create your first Pod, use kubectl, view logs
+- **Prerequisites**: Module 2 (Core Concepts) + Module 3 (Basics)
+
+This project reinforces the concepts you learned here by letting you:
+- Deploy your first real Pod with nginx
+- Practice kubectl commands in a real cluster
+- See how containers run inside Kubernetes
+
+## �🔜 What's Next?
+In **Module 2**, you'll:
 - Deploy your first Pod (a running container).
 - Use `kubectl` to debug apps.
 - See how Nodes form a Cluster.

@@ -145,6 +145,23 @@ In the next module, we’ll use Docker to create containers and deploy them to K
 
 **Answers:** 1-B, 2-B, 3-B
 
+## 🛠️ Put Your Knowledge to Practice!
+
+Now that you understand containers and how they work with Kubernetes, it's time to get hands-on!
+
+**🎯 [Project 01: Hello Kubernetes](../projects/01-hello-kubernetes/)**
+- **Time**: 20-30 minutes  
+- **What you'll do**: Create your first Pod running nginx (a containerized web server)
+- **Skills practiced**: kubectl commands, viewing logs, port forwarding, debugging
+
+This project takes the nginx container concept you just learned and shows you how to:
+- Deploy it as a Kubernetes Pod
+- Inspect it with kubectl commands
+- Access the running web server
+- Troubleshoot common issues
+
+**Prerequisites**: Make sure you have a Kubernetes cluster (minikube) running first!
+
 **Further Reading**
 
 Docker Get Started: https://docs.docker.com/get-started/
@@ -153,9 +170,10 @@ Docker Hub: https://hub.docker.com/ (explore public images like `nginx`)
 
 Kubernetes Documentation: Containers (https://kubernetes.io/docs/concepts/containers/)
 
-## What’s Next?
+## What's Next?
 
-In Module 4, we’ll combine what you’ve learned about containers and Kubernetes by **deploying applications with Kubernetes**. You’ll use `kubectl` to deploy a simple app (like the Nginx web server) to a Kubernetes cluster and see it in action.
+In Module 4, we'll combine what you've learned about containers and Kubernetes by **deploying applications with Kubernetes**. You'll use `kubectl` to deploy a simple app (like the Nginx web server) to a Kubernetes cluster and see it in action.
 
+After Module 4, you'll be ready for **Project 02: Deploy a Web App** which covers Deployments and Services!
 
 [Proceed to Module 4](https://wycliffealphus.github.io/Introduction-to-Kubernetes-and-Cloud-Native-Technologies/modules/04-Deploy.html) →
